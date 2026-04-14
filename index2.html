@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bean & Brew | Premium Coffee Experience</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cream: #F5F1ED;
+            --coffee-light: #C0A080;
+            --coffee-dark: #3E2723;
+            --deep-black: #121212;
+        }
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--cream);
+            color: var(--deep-black);
+            scroll-behavior: smooth;
+        }
+
+        h1, h2, h3, .font-serif {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease-out;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-cta {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-cta:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(192, 160, 128, 0.5);
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -2px;
+            left: 0;
+            background-color: var(--coffee-light);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .cart-badge {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* Hide scrollbar for Chrome, Safari and Opera */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Mobile Menu Animations */
+        #mobile-menu.menu-open {
+            transform: translateX(0);
+        }
+        #mobile-overlay.menu-open {
+            visibility: visible;
+            opacity: 1;
+        }
+        .hamburger-open .hamburger-icon {
+            transform: rotate(90deg);
+        }
+        .mobile-nav-link.active {
+            background: linear-gradient(135deg, #C0A080 0%, #F5F1ED 100%);
+            color: #3E2723;
+            position: relative;
+        }
+        .mobile-nav-link.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 24px;
+            background: #C0A080;
+            border-radius: 0 2px 2px 0;
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-white/95 backdrop-blur-md border-b border-stone-200 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center gap-2">
+                    <div class="bg-black p-2 rounded-lg">
+                        <i data-lucide="coffee" class="text-white w-6 h-6"></i>
+                    </div>
+                    <span class="text-xl font-extrabold tracking-tighter uppercase">Bean & Brew</span>
+                </div>
+                
+                <div class="hidden md:flex space-x-8">
+                    <a href="#home" class="nav-link relative font-medium hover:text-amber-800 transition">Beranda</a>
+                    <a href="#menu" class="nav-link relative font-medium hover:text-amber-800 transition">Menu</a>
+                    <a href="#promo" class="nav-link relative font-medium hover:text-amber-800 transition">Promo</a>
+                    <a href="#about" class="nav-link relative font-medium hover:text-amber-800 transition">Tentang</a>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <button onclick="toggleCart()" class="relative p-2 hover:bg-stone-100 rounded-full transition">
+                        <i data-lucide="shopping-cart"></i>
+                        <span id="cart-count" class="absolute top-0 right-0 bg-amber-700 text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-full cart-badge">0</span>
+                    </button>
+                    <button id="hamburger-btn" class="md:hidden p-4 hover:bg-amber-50 active:bg-amber-100 rounded-2xl transition-all duration-200 group relative shadow-sm border border-stone-200 bg-white hover:shadow-md hover:border-amber-300" onclick="toggleMobileMenu()" aria-label="Buka menu navigasi" aria-expanded="false">
+                        <i data-lucide="menu" class="w-7 h-7 hamburger-icon transition-transform duration-300 text-stone-800 group-hover:text-amber-800"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu Drawer -->
+        <div id="mobile-menu" class="fixed left-0 top-0 h-full w-80 bg-white shadow-2xl border-r border-stone-200 transform -translate-x-full md:hidden z-[70] transition-transform duration-300 ease-in-out backdrop-blur-sm">
+            <div class="p-8 border-b border-stone-100 h-full flex flex-col">
+                <div class="flex justify-between items-center mb-8">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-black p-2 rounded-lg">
+                            <i data-lucide="coffee" class="text-white w-6 h-6"></i>
+                        </div>
+                        <span class="text-2xl font-black tracking-tight uppercase text-stone-900">Bean &amp; Brew</span>
+                    </div>
+                    <button onclick="toggleMobileMenu()" class="p-2 hover:bg-stone-100 rounded-2xl transition" aria-label="Tutup menu">
+                        <i data-lucide="x" class="w-7 h-7 text-stone-600"></i>
+                    </button>
+                </div>
+                <nav class="flex-1">
+                    <a href="#home" class="mobile-nav-link block py-4 px-2 text-xl font-semibold text-stone-700 rounded-2xl hover:bg-stone-50 hover:text-amber-800 transition-all duration-200 mb-3" onclick="closeMobileMenu(); return false;">Beranda</a>
+                    <a href="#menu" class="mobile-nav-link block py-4 px-2 text-xl font-semibold text-stone-700 rounded-2xl hover:bg-stone-50 hover:text-amber-800 transition-all duration-200 mb-3" onclick="closeMobileMenu(); return false;">Menu</a>
+                    <a href="#promo" class="mobile-nav-link block py-4 px-2 text-xl font-semibold text-stone-700 rounded-2xl hover:bg-stone-50 hover:text-amber-800 transition-all duration-200 mb-3" onclick="closeMobileMenu(); return false;">Promo</a>
+                    <a href="#about" class="mobile-nav-link block py-4 px-2 text-xl font-semibold text-stone-700 rounded-2xl hover:bg-stone-50 hover:text-amber-800 transition-all duration-200 mb-3" onclick="closeMobileMenu(); return false;">Tentang</a>
+                </nav>
+                <div class="pt-6 border-t border-stone-200">
+                    <a href="#contact" class="block text-amber-700 font-bold text-lg hover:text-amber-900 transition mb-3">Kontak Kami</a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu Overlay -->
+        <div id="mobile-overlay" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-[65] md:hidden invisible opacity-0 transition-all duration-300" onclick="toggleMobileMenu()"></div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative min-h-screen flex items-center pt-20 overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <div class="absolute inset-0 bg-gradient-to-r from-white via-white/80 to-transparent z-10"></div>
+            <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&q=80&w=2070" alt="Coffee Background" class="w-full h-full object-cover">
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
+            <div class="max-w-2xl fade-in" id="hero-content">
+                <span class="inline-block px-4 py-1.5 bg-amber-100 text-amber-900 rounded-full text-sm font-bold mb-6 tracking-wide">EST. 2024 — PREMIUM QUALITY</span>
+                <h1 class="text-6xl md:text-8xl font-bold leading-[1.1] mb-6">
+                    Rasa Kopi Asli, <br><span class="text-amber-700">Energi Setiap Hari.</span>
+                </h1>
+                <p class="text-lg text-stone-600 mb-10 leading-relaxed max-w-lg">
+                    Dari biji terbaik, untuk hari terbaikmu. Kami menghadirkan pengalaman kopi artisan dengan kualitas biji pilihan dari perkebunan terbaik dunia.
+                </p>
+                <div class="flex flex-wrap gap-4">
+                    <a href="#menu" class="btn-cta bg-black text-white px-8 py-4 rounded-full font-bold flex items-center gap-2">
+                        Beli Sekarang <i data-lucide="flame" class="w-5 h-5"></i>
+                    </a>
+                    <a href="#promo" class="btn-cta bg-white border-2 border-stone-200 px-8 py-4 rounded-full font-bold hover:border-amber-700 transition">
+                        Ambil Promo <i data-lucide="rocket" class="inline w-5 h-5 ml-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Voucher & Promo Bar -->
+    <section id="promo" class="py-12 bg-white border-y border-stone-100 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-amber-50 p-6 rounded-2xl border border-amber-200 flex items-center gap-4 fade-in">
+                    <div class="bg-amber-700 p-3 rounded-xl text-white">
+                        <i data-lucide="ticket"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold">Gratis Ongkir</h4>
+                        <p class="text-sm text-amber-800">Klaim voucher hari ini!</p>
+                        <button class="text-xs font-bold underline mt-1">Gunakan: KOPIFREE</button>
+                    </div>
+                </div>
+                <div class="bg-stone-900 p-6 rounded-2xl text-white flex items-center gap-4 fade-in">
+                    <div class="bg-white p-3 rounded-xl text-black">
+                        <i data-lucide="shopping-bag"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold">Beli 3 Lebih Hemat!</h4>
+                        <p class="text-sm text-stone-400">Diskon 10% otomatis di keranjang.</p>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-stone-200 flex items-center gap-4 fade-in">
+                    <div class="bg-stone-100 p-3 rounded-xl">
+                        <i data-lucide="smartphone"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold">Order via WhatsApp</h4>
+                        <p class="text-sm text-stone-500">Fast response & aman.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Menu Section -->
+    <section id="menu" class="py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 fade-in">
+                <h2 class="text-4xl md:text-5xl font-bold mb-4">Menu Pilihan Kami</h2>
+                <p class="text-stone-500 max-w-xl mx-auto">Kami menyajikan kopi terbaik dengan teknik brewing yang presisi, ditemani kudapan manis yang memanjakan lidah.</p>
+            </div>
+
+            <!-- Categories -->
+            <div class="flex flex-wrap justify-center gap-4 mb-12 fade-in no-scrollbar overflow-x-auto pb-4">
+                <button onclick="filterProducts('all')" class="cat-btn active px-6 py-2.5 rounded-full bg-black text-white font-semibold transition">Semua</button>
+                <button onclick="filterProducts('best')" class="cat-btn px-6 py-2.5 rounded-full bg-white border border-stone-200 font-semibold hover:border-amber-700 transition">Best Seller</button>
+                <button onclick="filterProducts('coffee')" class="cat-btn px-6 py-2.5 rounded-full bg-white border border-stone-200 font-semibold hover:border-amber-700 transition">Coffee</button>
+                <button onclick="filterProducts('non-coffee')" class="cat-btn px-6 py-2.5 rounded-full bg-white border border-stone-200 font-semibold hover:border-amber-700 transition">Non-Coffee</button>
+                <button onclick="filterProducts('cake')" class="cat-btn px-6 py-2.5 rounded-full bg-white border border-stone-200 font-semibold hover:border-amber-700 transition">Cake & Dessert</button>
+                <button onclick="filterProducts('snack')" class="cat-btn px-6 py-2.5 rounded-full bg-white border border-stone-200 font-semibold hover:border-amber-700 transition">Snack Bar</button>
+            </div>
+
+            <!-- Product Grid -->
+            <div id="product-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Products will be injected here by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-24 bg-stone-900 text-white overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-2 items-center gap-16">
+                <div class="relative fade-in">
+                    <img src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&q=80&w=1000" alt="Coffee Brewing" class="rounded-3xl shadow-2xl">
+                    <div class="absolute -bottom-6 -right-6 bg-amber-700 p-8 rounded-2xl hidden lg:block">
+                        <p class="text-3xl font-bold">10+</p>
+                        <p class="text-sm opacity-80">Varian Biji Kopi</p>
+                    </div>
+                </div>
+                <div class="fade-in">
+                    <h2 class="text-4xl md:text-5xl font-bold mb-8">Ngopi Bukan Sekadar Minum, <span class="text-amber-600">Ini Pengalaman.</span></h2>
+                    <p class="text-stone-400 leading-relaxed mb-8">
+                        Kami percaya bahwa setiap cangkir kopi memiliki cerita. Dimulai dari petani lokal yang merawat tanaman kopinya, hingga ke tangan barista kami yang penuh dedikasi. Bean & Brew hadir untuk menyatukan kualitas premium dengan kenyamanan yang hangat.
+                    </p>
+                    <ul class="space-y-4 mb-10 text-stone-300">
+                        <li class="flex items-center gap-3"><i data-lucide="check-circle" class="text-amber-500 w-5 h-5"></i> Biji kopi Single Origin & House Blend</li>
+                        <li class="flex items-center gap-3"><i data-lucide="check-circle" class="text-amber-500 w-5 h-5"></i> Bahan baku segar & premium</li>
+                        <li class="flex items-center gap-3"><i data-lucide="check-circle" class="text-amber-500 w-5 h-5"></i> Lingkungan yang ramah untuk semua usia</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="text-4xl font-bold mb-16 fade-in">Apa Kata Mereka?</h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-white p-8 rounded-3xl border border-stone-100 shadow-sm fade-in">
+                    <div class="flex justify-center mb-4 text-amber-500">
+                        <i data-lucide="star" class="fill-current"></i><i data-lucide="star" class="fill-current"></i><i data-lucide="star" class="fill-current"></i><i data-lucide="star" class="fill-current"></i><i data-lucide="star" class="fill-current"></i>
+                    </div>
+                    <p class="italic text-stone-600 mb-6">"Latenya lembut banget, perpaduan kopi dan susunya pas. Tempatnya juga asik buat nugas."</p>
+                    <div class="font-bold">- Amanda, Freelancer</div>
+                </div>
+                <div class="bg-white p-8 rounded-3xl border border-stone-100 shadow-sm fade-in">
+                    <div class="flex justify-center mb-4 text-amber-500">
+                        <i data-lucide="star" class="fill-current"></i><i data-lucide="star" class="fill-current"></i><i data-lucide="star" class="fill-current"></i><i data-lucide="star" class="fill-current"></i><i data-lucide="star" class="fill-current"></i>
+                    </div>
+                    <p class="italic text-stone-600 mb-6">"Espressonya kuat banget, kerasa kalau bijinya berkualitas tinggi. Pasti bakal balik lagi!"</p>
+                    <div class="font-bold">- Budi, Pekerja Kantoran</div>
+                </div>
+                <div class="bg-white p-8 rounded-3xl border border-stone-100 shadow-sm fade-in">
+                    <div class="flex justify-center mb-4 text-amber-500">
+                        <i data-lucide="star" class="fill-current"></i><i data-lucide="star" class="fill-current"></i><i data-lucide="star" class="fill-current"></i><i data-lucide="star" class="fill-current"></i><i data-lucide="star" class="fill-current"></i>
+                    </div>
+                    <p class="italic text-stone-600 mb-6">"Cakenya fresh dan gak terlalu manis. Cocok banget buat nemenin ngopi sore sama keluarga."</p>
+                    <div class="font-bold">- Ibu Siti, Ibu Rumah Tangga</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact" class="bg-stone-50 pt-24 pb-12 border-t border-stone-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-12 mb-16">
+                <div class="col-span-1 md:col-span-1">
+                    <div class="flex items-center gap-2 mb-6">
+                        <div class="bg-black p-2 rounded-lg">
+                            <i data-lucide="coffee" class="text-white w-5 h-5"></i>
+                        </div>
+                        <span class="text-lg font-extrabold tracking-tighter uppercase">Bean & Brew</span>
+                    </div>
+                    <p class="text-stone-500 text-sm leading-relaxed">Kedai kopi premium yang mengutamakan kualitas biji dan kepuasan pelanggan.</p>
+                </div>
+                <div>
+                    <h5 class="font-bold mb-6">Jam Operasional</h5>
+                    <p class="text-stone-500 text-sm">Senin - Jumat: 08.00 - 22.00</p>
+                    <p class="text-stone-500 text-sm">Sabtu - Minggu: 09.00 - 23.00</p>
+                </div>
+                <div>
+                    <h5 class="font-bold mb-6">Kontak Kami</h5>
+                    <p class="text-stone-500 text-sm mb-2">Jl. Kopi Harum No. 12, Jakarta</p>
+                    <p class="text-stone-500 text-sm mb-2">+62 812-3456-7890</p>
+                    <p class="text-stone-500 text-sm">hello@beanbrew.com</p>
+                </div>
+                <div>
+                    <h5 class="font-bold mb-6">Metode Pengiriman</h5>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-3 py-1 bg-stone-200 rounded text-xs">GoFood</span>
+                        <span class="px-3 py-1 bg-stone-200 rounded text-xs">ShopeeFood</span>
+                        <span class="px-3 py-1 bg-stone-200 rounded text-xs">Kurir Lokal</span>
+                    </div>
+                </div>
+            </div>
+            <div class="pt-8 border-t border-stone-200 text-center text-stone-400 text-sm">
+                &copy; 2024 Bean & Brew Coffee Shop. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-sidebar" class="fixed inset-y-0 right-0 w-full md:w-96 bg-white z-[100] transform translate-x-full transition-transform duration-300 shadow-2xl flex flex-col">
+        <div class="p-6 border-b border-stone-100 flex justify-between items-center">
+            <h3 class="text-xl font-bold">Keranjang Belanja</h3>
+            <button onclick="toggleCart()" class="p-2 hover:bg-stone-100 rounded-full"><i data-lucide="x"></i></button>
+        </div>
+        
+        <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-4">
+            <!-- Cart items injected here -->
+            <div class="text-center text-stone-400 py-12">
+                <i data-lucide="shopping-bag" class="mx-auto w-12 h-12 mb-4 opacity-20"></i>
+                <p>Keranjang masih kosong</p>
+            </div>
+        </div>
+
+        <div class="p-6 border-t border-stone-100 bg-stone-50">
+            <div class="flex justify-between mb-2">
+                <span class="text-stone-500">Subtotal</span>
+                <span id="cart-subtotal" class="font-bold">Rp0</span>
+            </div>
+            <div id="promo-info" class="flex justify-between mb-2 text-green-600 hidden">
+                <span class="text-sm">Promo (Diskon 10% - Beli 3+)</span>
+                <span id="cart-discount" class="font-bold">-Rp0</span>
+            </div>
+            <div class="flex justify-between mb-6 pt-2 border-t border-stone-200">
+                <span class="text-lg font-bold">Total</span>
+                <span id="cart-total" class="text-lg font-bold text-amber-700">Rp0</span>
+            </div>
+            
+            <div class="space-y-3">
+                <h5 class="text-xs font-bold uppercase tracking-wider text-stone-400 mb-2">Pilih Metode Pembayaran:</h5>
+                <select id="payment-method" class="w-full bg-white border border-stone-200 p-3 rounded-xl text-sm mb-4 outline-none focus:border-amber-700">
+                    <option value="COD">Bayar di Tempat (COD)</option>
+                    <option value="Transfer Bank">Transfer Bank</option>
+                    <option value="E-Wallet">E-Wallet (OVO/Dana/Gopay)</option>
+                </select>
+
+                <button onclick="checkout()" class="w-full bg-black text-white py-4 rounded-xl font-bold flex items-center justify-center gap-2 btn-cta">
+                    Order via WhatsApp <i data-lucide="send" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overlay -->
+    <div id="overlay" onclick="toggleCart()" class="fixed inset-0 bg-black/50 z-[90] hidden transition-opacity"></div>
+
+    <script>
+        // Data Produk
+        const products = [
+            { id: 1, name: "Espresso Single Shot", price: 13999, category: "coffee", best: true, image: "https://images.unsplash.com/photo-1510707513151-477d3293b489?auto=format&fit=crop&q=80&w=400" },
+            { id: 2, name: "Americano Arabica", price: 18500, category: "coffee", best: false, image: "https://images.unsplash.com/photo-1551033406-611cf9a28f67?auto=format&fit=crop&q=80&w=400" },
+            { id: 3, name: "Cafe Latte Premium", price: 24500, category: "coffee", best: true, image: "https://images.unsplash.com/photo-1570968915860-54d5c301fa9f?auto=format&fit=crop&q=80&w=400" },
+            { id: 4, name: "Cappuccino Classic", price: 22750, category: "coffee", best: false, image: "https://images.unsplash.com/photo-1534778101976-62847782c213?auto=format&fit=crop&q=80&w=400" },
+            { id: 5, name: "Dark Chocolate", price: 21500, category: "non-coffee", best: true, image: "https://images.unsplash.com/photo-1544787210-2211dca4bc6b?auto=format&fit=crop&q=80&w=400" },
+            { id: 6, name: "Matcha Latte", price: 25000, category: "non-coffee", best: false, image: "https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&q=80&w=400" },
+            { id: 7, name: "Classic Croissant", price: 26750, category: "cake", best: true, image: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&q=80&w=400" },
+            { id: 8, name: "Chocolate Brownies", price: 19500, category: "cake", best: false, image: "https://images.unsplash.com/photo-1464305795204-6f5bdee73271?auto=format&fit=crop&q=80&w=400" },
+            { id: 9, name: "Cheesecake Slice", price: 26500, category: "cake", best: true, image: "https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&q=80&w=400" },
+            { id: 10, name: "Coffee Bar Snack Mix", price: 16500, category: "snack", best: false, image: "https://images.unsplash.com/photo-1599490659223-930b44c69399?auto=format&fit=crop&q=80&w=400" },
+            { id: 11, name: "Banana Bread", price: 17500, category: "snack", best: false, image: "https://images.unsplash.com/photo-1541344999736-83eca272f6fc?auto=format&fit=crop&q=80&w=400" },
+            { id: 12, name: "Vanilla Milkshake", price: 23000, category: "non-coffee", best: false, image: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&q=80&w=400" }
+        ];
+
+        let cart = [];
+
+        // Init UI
+        window.onload = () => {
+            renderProducts('all');
+            lucide.createIcons();
+            handleScrollAnimation();
+        };
+
+        // Render Products
+        function renderProducts(category) {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = '';
+            
+            let filtered = products;
+            if (category === 'best') filtered = products.filter(p => p.best);
+            else if (category !== 'all') filtered = products.filter(p => p.category === category);
+
+            filtered.forEach((p, index) => {
+                const div = document.createElement('div');
+                div.className = 'product-card group bg-white rounded-3xl overflow-hidden border border-stone-100 transition-all duration-500 fade-in';
+                div.innerHTML = `
+                    <div class="relative h-48 md:h-64 overflow-hidden">
+                        <img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover transition duration-500 group-hover:scale-110">
+                        ${p.best ? '<span class="absolute top-4 left-4 bg-amber-700 text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest">Best Seller</span>' : ''}
+                    </div>
+                    <div class="p-5">
+                        <p class="text-[10px] uppercase tracking-widest text-stone-400 mb-1 font-bold">${p.category}</p>
+                        <h3 class="font-bold text-lg mb-4 line-clamp-1">${p.name}</h3>
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-amber-700">Rp${p.price.toLocaleString('id-ID')}</span>
+                            <button onclick="addToCart(${p.id})" class="bg-stone-900 text-white p-2.5 rounded-xl hover:bg-amber-700 transition btn-cta">
+                                <i data-lucide="plus" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(div);
+            });
+            lucide.createIcons();
+            setTimeout(handleScrollAnimation, 100);
+        }
+
+        // Filter Function
+        function filterProducts(cat) {
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.classList.remove('bg-black', 'text-white', 'active');
+                btn.classList.add('bg-white', 'text-black');
+            });
+            event.target.classList.add('bg-black', 'text-white', 'active');
+            renderProducts(cat);
+        }
+
+        // Cart Functions
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            const exists = cart.find(item => item.id === id);
+            
+            if (exists) {
+                exists.qty++;
+            } else {
+                cart.push({ ...product, qty: 1 });
+            }
+            updateCart();
+            if(window.innerWidth > 768) toggleCart(true);
+        }
+
+        function updateCart() {
+            const cartItems = document.getElementById('cart-items');
+            const cartCount = document.getElementById('cart-count');
+            const subtotalEl = document.getElementById('cart-subtotal');
+            const discountEl = document.getElementById('cart-discount');
+            const promoInfo = document.getElementById('promo-info');
+            const totalEl = document.getElementById('cart-total');
+
+            cartCount.innerText = cart.reduce((acc, curr) => acc + curr.qty, 0);
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = `
+                    <div class="text-center text-stone-400 py-12">
+                        <i data-lucide="shopping-bag" class="mx-auto w-12 h-12 mb-4 opacity-20"></i>
+                        <p>Keranjang masih kosong</p>
+                    </div>
+                `;
+                subtotalEl.innerText = "Rp0";
+                totalEl.innerText = "Rp0";
+                promoInfo.classList.add('hidden');
+                lucide.createIcons();
+                return;
+            }
+
+            cartItems.innerHTML = '';
+            let subtotal = 0;
+            let totalQty = 0;
+
+            cart.forEach(item => {
+                subtotal += item.price * item.qty;
+                totalQty += item.qty;
+                const div = document.createElement('div');
+                div.className = 'flex gap-4 items-center bg-stone-50 p-3 rounded-2xl';
+                div.innerHTML = `
+                    <img src="${item.image}" class="w-16 h-16 rounded-xl object-cover">
+                    <div class="flex-1">
+                        <h4 class="text-sm font-bold">${item.name}</h4>
+                        <p class="text-xs text-stone-500">Rp${item.price.toLocaleString('id-ID')}</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="changeQty(${item.id}, -1)" class="w-7 h-7 flex items-center justify-center bg-white border border-stone-200 rounded-lg">-</button>
+                        <span class="text-sm font-bold">${item.qty}</span>
+                        <button onclick="changeQty(${item.id}, 1)" class="w-7 h-7 flex items-center justify-center bg-white border border-stone-200 rounded-lg">+</button>
+                    </div>
+                `;
+                cartItems.appendChild(div);
+            });
+
+            // Discount Logic: 10% if buy 3 or more
+            let discount = 0;
+            if (totalQty >= 3) {
+                discount = subtotal * 0.1;
+                promoInfo.classList.remove('hidden');
+            } else {
+                promoInfo.classList.add('hidden');
+            }
+
+            subtotalEl.innerText = `Rp${subtotal.toLocaleString('id-ID')}`;
+            discountEl.innerText = `-Rp${Math.floor(discount).toLocaleString('id-ID')}`;
+            totalEl.innerText = `Rp${Math.floor(subtotal - discount).toLocaleString('id-ID')}`;
+        }
+
+        function changeQty(id, delta) {
+            const index = cart.findIndex(item => item.id === id);
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) cart.splice(index, 1);
+            updateCart();
+        }
+
+        function toggleCart(forceOpen = false) {
+            const sidebar = document.getElementById('cart-sidebar');
+            const overlay = document.getElementById('overlay');
+            
+            if (forceOpen || sidebar.classList.contains('translate-x-full')) {
+                sidebar.classList.remove('translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        // WhatsApp Checkout
+        function checkout() {
+            if (cart.length === 0) return alert("Keranjang belanja masih kosong!");
+
+            const payment = document.getElementById('payment-method').value;
+            let subtotal = cart.reduce((acc, curr) => acc + (curr.price * curr.qty), 0);
+            let totalQty = cart.reduce((acc, curr) => acc + curr.qty, 0);
+            let discount = totalQty >= 3 ? subtotal * 0.1 : 0;
+            let total = subtotal - discount;
+
+            let message = "*Halo Bean & Brew Coffee Shop!*\nSaya ingin memesan menu berikut:\n\n";
+            cart.forEach(item => {
+                message += `- ${item.name} (${item.qty}x)\n`;
+            });
+            
+            message += `\n*Subtotal:* Rp${subtotal.toLocaleString('id-ID')}`;
+            if(discount > 0) message += `\n*Diskon Promo (3+):* -Rp${Math.floor(discount).toLocaleString('id-ID')}`;
+            message += `\n*Total Akhir:* Rp${Math.floor(total).toLocaleString('id-ID')}`;
+            message += `\n*Metode Bayar:* ${payment}`;
+            message += `\n\n_Mohon segera diproses ya, terima kasih!_ ☕🔥`;
+
+            const whatsappUrl = `https://wa.me/6281234567890?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank');
+        }
+
+        // Scroll Animation
+        function handleScrollAnimation() {
+            const elements = document.querySelectorAll('.fade-in');
+            elements.forEach(el => {
+                const rect = el.getBoundingClientRect();
+                if (rect.top < window.innerHeight - 50) {
+                    el.classList.add('visible');
+                }
+            });
+        }
+
+        // Mobile Menu Functions
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const overlay = document.getElementById('mobile-overlay');
+            const btn = document.getElementById('hamburger-btn');
+            const isOpen = menu.classList.contains('menu-open');
+            
+            if (isOpen) {
+                menu.classList.remove('menu-open');
+                overlay.classList.remove('menu-open');
+                btn.setAttribute('aria-expanded', 'false');
+                btn.classList.remove('hamburger-open');
+                document.body.style.overflow = '';
+            } else {
+                menu.classList.add('menu-open');
+                overlay.classList.add('menu-open');
+                btn.setAttribute('aria-expanded', 'true');
+                btn.classList.add('hamburger-open');
+                document.body.style.overflow = 'hidden';
+            }
+            lucide.createIcons();
+        }
+
+        function closeMobileMenu() {
+            toggleMobileMenu();
+        }
+
+        // Keyboard accessibility
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const menu = document.getElementById('mobile-menu');
+                if (menu.classList.contains('menu-open')) {
+                    closeMobileMenu();
+                }
+            }
+        });
+
+        // Close menu on resize to desktop
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 768) {
+                closeMobileMenu();
+            }
+        });
+
+        // Update active nav link based on scroll
+        function updateActiveNav() {
+            const sections = ['home', 'menu', 'promo', 'about'];
+            const scrollPos = window.scrollY + 100;
+            
+            sections.forEach(section => {
+                const el = document.getElementById(section);
+                const mobileLink = document.querySelector(`.mobile-nav-link[href="#${section}"]`);
+                if (el && el.offsetTop <= scrollPos) {
+                    document.querySelectorAll('.mobile-nav-link').forEach(link => link.classList.remove('active'));
+                    if (mobileLink) mobileLink.classList.add('active');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', () => {
+            handleScrollAnimation();
+            updateActiveNav();
+        });
+
+        window.onload = () => {
+            renderProducts('all');
+            lucide.createIcons();
+            handleScrollAnimation();
+            updateActiveNav();
+        };
+    </script>
+</body>
+</html>
